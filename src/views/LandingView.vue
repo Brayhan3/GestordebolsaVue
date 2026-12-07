@@ -40,7 +40,7 @@ const anio = new Date().getFullYear()
       <img :src="logo" alt="ULEAM" style="width:150px;">
     </RouterLink>
     <nav>
-      <a href="#ofertas">Buscar ofertas</a>
+      <RouterLink to="/ofertas">Buscar ofertas</RouterLink>
       <a href="#como-empezar">Cómo empezar</a>
     </nav>
     <div class="header-acciones">
@@ -110,42 +110,6 @@ const anio = new Date().getFullYear()
 
     <hr class="landing-divider">
 
-    <!-- ── FORMACIÓN + PREVIEW OFERTA ── -->
-    <section id="ofertas" class="landing-seccion">
-      <p class="landing-eyebrow">De lo que sabes a lo que viene</p>
-      <div class="formacion-layout">
-        <div class="formacion-texto">
-          <h2>Tu formación es el punto de partida</h2>
-          <p>
-            Añade tus estudios al perfil y contrástalos con los requisitos de cada oferta.
-            Conocer las responsabilidades y los aprendizajes del puesto te ayuda a decidir dónde postular.
-          </p>
-          <div class="formacion-nota">
-            ℹ La capacitación depende de cada oferta. Revísala en la empresa específica en el detalle del puesto.
-          </div>
-        </div>
-
-        <!-- Ejemplo de cómo se ve una oferta detallada -->
-        <div class="preview-oferta">
-          <p class="preview-oferta-label">Detalle de oferta · Ejemplo</p>
-          <h3>Coordinador/a de proyectos</h3>
-          <div class="preview-bloque">
-            <strong>Lo que se espera del trabajo</strong>
-            <p>Coordinar proyectos, seguir el avance y comunicar resultados al equipo.</p>
-          </div>
-          <div class="preview-bloque">
-            <strong>Qué hay que aprender</strong>
-            <p>Metodologías ágiles, seguimiento de hitos y herramientas de gestión de proyectos.</p>
-          </div>
-          <div class="preview-capacitacion">
-            Capacitación de la empresa: no especificada en esta oferta de ejemplo.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <hr class="landing-divider">
-
     <!-- ── BLOQUE EMPRESAS ── -->
     <section style="padding: 3rem 2rem;">
       <div class="empresas-bloque">
@@ -176,7 +140,7 @@ const anio = new Date().getFullYear()
         <p class="footer-landing-desc">Un punto de encuentro entre la formación universitaria y el mundo del trabajo.</p>
       </div>
       <nav class="footer-landing-nav">
-        <a href="#ofertas">Buscar ofertas</a>
+        <RouterLink to="/ofertas">Buscar ofertas</RouterLink>
         <RouterLink to="/empresa/registro">Para empresas</RouterLink>
       </nav>
     </div>
