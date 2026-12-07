@@ -3,15 +3,21 @@
    Una ruta por vista + guard de autenticación.
    meta.requiresAuth → hay que haber iniciado sesión
    meta.rol          → 'candidato' o 'empresa'
+   meta.layoutPropio → la vista trae su propio header/footer (landing)
    ============================================= */
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  scrollBehavior: () => ({ top: 0 }),
+  /* Enlaces con #ancla bajan suave hasta la sección; el resto vuelve arriba */
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash) return { el: to.hash, behavior: 'smooth', top: 16 }
+    return { top: 0 }
+  },
   routes: [
-    { path: '/', name: 'landing', component: () => import('@/views/LandingView.vue') },
+    { path: '/', name: 'landing', component: () => import('@/views/LandingView.vue'), meta: { layoutPropio: true } },
     { path: '/tipo-usuario', name: 'tipo-usuario', component: () => import('@/views/TipoUsuarioView.vue') },
     { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue') },
     { path: '/registro', name: 'registro', component: () => import('@/views/RegistroView.vue') },

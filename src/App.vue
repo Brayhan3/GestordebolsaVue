@@ -15,9 +15,14 @@ const tipoNav = computed(() => {
 </script>
 
 <template>
-  <NavBar :tipo="tipoNav" />
-  <main style="flex:1;">
-    <RouterView />
-  </main>
-  <SiteFooter />
+  <!-- Vistas con header/footer propios (ej.: landing) -->
+  <RouterView v-if="route.meta.layoutPropio" />
+
+  <template v-else>
+    <NavBar :tipo="tipoNav" />
+    <main style="flex:1;">
+      <RouterView />
+    </main>
+    <SiteFooter />
+  </template>
 </template>
