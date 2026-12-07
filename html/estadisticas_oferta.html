@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estadísticas de la oferta — ULEAM</title>
+  <link rel="stylesheet" href="../css/style_global.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo">
+      <img src="../img/LOGO-ULEAM-HORIZONTAL.png" alt="ULEAM" style="width:150px;">
+    </div>
+    <nav class="nav-principal">
+      <a href="dashboard_empresa.html" class="activo">Panel de control</a>
+      <a href="candidatos.html">Candidatos</a>
+      <div class="perfil-menu">
+        <button class="btn-perfil" onclick="toggleDropdown()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="7" width="20" height="15" rx="2"/>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+          </svg>
+          Empresa
+        </button>
+        <div class="dropdown" id="dropdown-perfil">
+          <a href="perfil_empresa.html">Perfil de empresa</a>
+          <a href="login.html">Cerrar sesión</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main style="flex:1;">
+    <div class="dashboard-layout">
+
+      <div class="breadcrumb">
+        <a href="dashboard_empresa.html">Panel de control</a> › Estadísticas
+      </div>
+
+      <!-- Título + acciones -->
+      <div class="encabezado-acciones">
+        <div>
+          <p class="eyebrow">Estadísticas de la oferta</p>
+          <h1 class="page-title" style="margin-bottom:0;" id="titulo-oferta">—</h1>
+          <p class="texto-suave-sm" id="meta-oferta"></p>
+        </div>
+        <div class="acciones">
+          <button class="btn-sm-outline" onclick="abrirModalEstado(idOferta, render)">Cambiar estado</button>
+          <a class="btn-sm-outline" id="link-editar" href="#">Editar oferta</a>
+          <a class="btn-publicar" id="link-candidatos" href="#">Ver candidatos</a>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="resumen-grid cuatro" id="kpis"></div>
+
+      <!-- Vistas por día -->
+      <div class="dash-seccion">
+        <div class="dash-seccion-header">
+          <h2>Vistas en los últimos 14 días</h2>
+          <span class="texto-suave-sm" style="margin:0;" id="tendencia"></span>
+        </div>
+        <div class="grafico-barras" id="grafico"></div>
+        <div class="grafico-ejes" id="ejes"></div>
+        <div class="grafico-leyenda">
+          <span><i style="background:#d9b8b8;"></i>Vistas</span>
+          <span><i style="background:var(--rojo);"></i>Días con postulaciones</span>
+        </div>
+      </div>
+
+      <div class="estad-dos-col">
+        <!-- Embudo -->
+        <div class="dash-seccion">
+          <div class="dash-seccion-header"><h2>Estado de las postulaciones</h2></div>
+          <div id="embudo"></div>
+        </div>
+        <!-- Carreras -->
+        <div class="dash-seccion">
+          <div class="dash-seccion-header"><h2>Carreras de los postulantes</h2></div>
+          <div id="carreras"></div>
+        </div>
+      </div>
+
+      <!-- Postulantes -->
+      <div class="dash-seccion" style="margin-top:1.25rem;">
+        <div class="dash-seccion-header">
+          <h2>Postulantes</h2>
+        </div>
+        <div id="postulantes"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 ULEAM · Universidad Laica Eloy Alfaro de Manabí</span>
+    <div class="footer-links">
+      <a href="#">Privacidad</a>
+      <a href="#">Términos de uso</a>
+    </div>
+  </footer>
+
+  <script src="../js/datos.js"></script>
+  <script src="../js/validaciones.js"></script>
+  <script src="../js/empresa.js"></script>
+  <script>
+    const idOferta = paramUrl('id') || 1;
+    const DIAS_SEMANA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+    function render() {
+      const o = obtenerOfertaEmpresa(idOferta);
+      if (!o) {
+        document.querySelector('.dashboard-layout').innerHTML =
+          '<div class="sin-resultados">No se encontró la oferta. <a href="dashboard_empresa.html">Volver al panel</a></div>';
+        return;
+      }
+      const postulantes = candidatosDeOferta(idOferta);
+
+      /* Encabezado */
+      document.title = 'Estadísticas · ' + o.titulo + ' — ULEAM';
+      document.getElementById('titulo-oferta').textContent = o.titulo;
+      document.getElementById('meta-oferta').innerHTML =
+        `<span class="badge ${claseBadge(o.estado)}">${o.estado}</span>
+         &nbsp;📍 ${o.ubicacion} · 🏢 ${o.modalidad} · Publicada ${textoDias(o.dias)}`;
+      document.getElementById('link-editar').href     = 'editar_oferta.html?id=' + idOferta;
+      document.getElementById('link-candidatos').href = 'candidatos.html?oferta=' + idOferta;
+
+      /* KPIs */
+      const totalVistas = o.vistas.reduce((a, b) => a + b, 0);
+      const conversion  = totalVistas ? (postulantes.length / totalVistas * 100) : 0;
+      const sinRevisar  = postulantes.filter(c => c.estado === 'Enviada').length;
+      document.getElementById('kpis').innerHTML = `
+        ${kpi('Vistas (14 días)', totalVistas.toLocaleString('es-EC'), 'Visitas al detalle de la oferta')}
+        ${kpi('Postulantes', postulantes.length, sinRevisar + ' sin revisar')}
+        ${kpi('Tasa de postulación', conversion.toFixed(1).replace('.', ',') + ' %', 'Postulantes por cada 100 vistas')}
+        ${kpi('Aceptados', postulantes.filter(c => c.estado === 'Aceptada').length, 'Listos para siguiente etapa')}`;
+
+      renderGrafico(o.vistas, postulantes);
+      renderEmbudo(postulantes);
+      renderCarreras(postulantes);
+      renderPostulantes(postulantes);
+    }
+
+    function kpi(label, valor, sub) {
+      return `<div class="resumen-card">
+        <div class="resumen-card-label">${label}</div>
+        <div class="resumen-card-valor">${valor}</div>
+        <div class="resumen-card-sub">${sub}</div>
+      </div>`;
+    }
+
+    /* Barras verticales: una por día. El último valor es hoy. */
+    function renderGrafico(vistas, postulantes) {
+      const max  = Math.max(...vistas, 1);
+      const hoy  = new Date();
+      let barras = '', ejes = '';
+
+      vistas.forEach((v, i) => {
+        const diasAtras = vistas.length - 1 - i;
+        const fecha = new Date(hoy);
+        fecha.setDate(hoy.getDate() - diasAtras);
+        const etiqueta = fecha.getDate() + '/' + (fecha.getMonth() + 1);
+        const nPost = postulantes.filter(c => (c.diasAtras ?? -1) === diasAtras).length;
+
+        barras += `
+          <div class="barra-col ${nPost ? 'con-postulacion' : ''}">
+            <span class="barra-tip">${DIAS_SEMANA[fecha.getDay()]} ${etiqueta}: ${v} vistas${nPost ? ' · ' + nPost + ' postulación' + (nPost > 1 ? 'es' : '') : ''}</span>
+            <div class="barra" style="height:${(v / max * 100).toFixed(1)}%;"></div>
+          </div>`;
+        ejes += `<span>${diasAtras === 0 ? 'Hoy' : etiqueta}</span>`;
+      });
+
+      document.getElementById('grafico').innerHTML = barras;
+      document.getElementById('ejes').innerHTML    = ejes;
+
+      /* Tendencia: últimos 7 días vs 7 anteriores */
+      const ult = vistas.slice(-7).reduce((a, b) => a + b, 0);
+      const ant = vistas.slice(0, 7).reduce((a, b) => a + b, 0);
+      const cambio = ant ? Math.round((ult - ant) / ant * 100) : 0;
+      document.getElementById('tendencia').textContent =
+        (cambio >= 0 ? '▲ ' : '▼ ') + Math.abs(cambio) + ' % vs. semana anterior';
+      document.getElementById('tendencia').style.color = cambio >= 0 ? '#1e8449' : '#c0392b';
+    }
+
+    /* Barras horizontales reutilizables */
+    function hbarras(filas, total) {
+      if (!filas.length) return '<p class="texto-suave-sm">Aún no hay postulantes.</p>';
+      return filas.map(f => `
+        <div class="hbarra-fila">
+          <span>${f.etiqueta}</span>
+          <div class="hbarra-pista"><div class="hbarra-relleno" style="width:${total ? f.valor / total * 100 : 0}%;"></div></div>
+          <span class="hbarra-valor">${f.valor}</span>
+        </div>`).join('');
+    }
+
+    function renderEmbudo(postulantes) {
+      const filas = ['Enviada', 'En revisión', 'Aceptada', 'Rechazada'].map(e => ({
+        etiqueta: e, valor: postulantes.filter(c => c.estado === e).length
+      }));
+      document.getElementById('embudo').innerHTML =
+        postulantes.length ? hbarras(filas, postulantes.length) : hbarras([], 0);
+    }
+
+    function renderCarreras(postulantes) {
+      const conteo = {};
+      postulantes.forEach(c => {
+        const carrera = c.carrera.split(' · ')[0];
+        conteo[carrera] = (conteo[carrera] || 0) + 1;
+      });
+      const filas = Object.entries(conteo)
+        .map(([etiqueta, valor]) => ({ etiqueta, valor }))
+        .sort((a, b) => b.valor - a.valor);
+      document.getElementById('carreras').innerHTML = hbarras(filas, postulantes.length);
+    }
+
+    function renderPostulantes(postulantes) {
+      document.getElementById('postulantes').innerHTML = postulantes.length
+        ? postulantes.map(c => `
+            <div class="postulante-fila">
+              <div class="postulante-avatar">${c.iniciales}</div>
+              <div class="postulante-info">
+                <div class="postulante-nombre"><a href="candidato_detalle.html?id=${c.id}" style="color:inherit;">${c.nombre}</a></div>
+                <div class="postulante-oferta">${c.carrera}</div>
+              </div>
+              <span class="badge ${claseBadge(c.estado)}">${c.estado}</span>
+              <a class="btn-sm-outline" href="candidato_detalle.html?id=${c.id}">Ver perfil</a>
+            </div>`).join('')
+        : '<p class="texto-suave-sm">Aún no hay postulantes para esta oferta.</p>';
+    }
+
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>

@@ -41,7 +41,7 @@
           <p class="eyebrow">Bolsa de Empleo · ULEAM</p>
           <h1 class="page-title" style="margin-bottom:0;">Candidatos</h1>
           <p style="font-size:0.82rem; color:var(--texto-suave); margin-top:0.25rem;">
-            18 postulantes en total · 4 sin revisar
+            <span id="resumen-candidatos"></span>
           </p>
         </div>
         <a href="crear_oferta.html" class="btn-publicar">+ Publicar oferta</a>
@@ -59,29 +59,26 @@
         </div>
         <select id="filtro-oferta" onchange="filtrarCandidatos()" class="buscador-ubicacion">
           <option value="">Todas las ofertas</option>
-          <option value="Coordinador/a de proyectos">Coordinador/a de proyectos</option>
-          <option value="Analista de planificación">Analista de planificación</option>
-          <option value="Asistente administrativo">Asistente administrativo</option>
-          <option value="Desarrollador/a junior">Desarrollador/a junior</option>
+          <!-- Las demás opciones se generan con JS -->
         </select>
       </div>
 
       <!-- Tabs de estado -->
       <div class="candidatos-tabs">
         <button class="tab-btn activo" onclick="filtrarEstado('todos', this)">
-          Todos <span style="opacity:0.7;">(18)</span>
+          Todos <span style="opacity:0.7;" data-conteo="todos"></span>
         </button>
         <button class="tab-btn" onclick="filtrarEstado('Enviada', this)">
-          Enviadas <span style="opacity:0.7;">(8)</span>
+          Enviadas <span style="opacity:0.7;" data-conteo="Enviada"></span>
         </button>
         <button class="tab-btn" onclick="filtrarEstado('En revisión', this)">
-          En revisión <span style="opacity:0.7;">(6)</span>
+          En revisión <span style="opacity:0.7;" data-conteo="En revisión"></span>
         </button>
         <button class="tab-btn" onclick="filtrarEstado('Aceptada', this)">
-          Aceptadas <span style="opacity:0.7;">(3)</span>
+          Aceptadas <span style="opacity:0.7;" data-conteo="Aceptada"></span>
         </button>
         <button class="tab-btn" onclick="filtrarEstado('Rechazada', this)">
-          Rechazadas <span style="opacity:0.7;">(1)</span>
+          Rechazadas <span style="opacity:0.7;" data-conteo="Rechazada"></span>
         </button>
       </div>
 
@@ -101,24 +98,44 @@
 
   <script src="../js/datos.js"></script>
   <script src="../js/validaciones.js"></script>
+  <script src="../js/empresa.js"></script>
   <script>
-    /* CANDIDATOS viene de datos.js — no duplicar aquí */
-    /* Agrega oferta como texto resolviendo desde OFERTAS por ofertaId */
-    const candidatos = CANDIDATOS.map(c => ({
-      ...c,
-      oferta: (OFERTAS.find(o => o.id === c.ofertaId) || {}).titulo || '—'
-    }));
-
+    /* Candidatos con perfil y cambios guardados (empresa.js) */
+    let candidatos = listarCandidatos();
     let estadoActivo = 'todos';
+
+    /* Llena el select de ofertas y aplica ?oferta=ID si viene en la URL */
+    function cargarFiltroOfertas() {
+      const select = document.getElementById('filtro-oferta');
+      listarOfertasEmpresa().forEach(o => {
+        select.insertAdjacentHTML('beforeend', `<option value="${o.id}">${o.titulo}</option>`);
+      });
+      const desdeUrl = paramUrl('oferta');
+      if (desdeUrl) select.value = String(desdeUrl);
+    }
+
+    /* Actualiza los contadores de los tabs y el subtítulo */
+    function actualizarConteos() {
+      const ofertaSel = document.getElementById('filtro-oferta').value;
+      const base = candidatos.filter(c => !ofertaSel || c.ofertaId === Number(ofertaSel));
+      document.querySelectorAll('[data-conteo]').forEach(el => {
+        const est = el.dataset.conteo;
+        el.textContent = '(' + (est === 'todos' ? base.length : base.filter(c => c.estado === est).length) + ')';
+      });
+      const sinRevisar = candidatos.filter(c => c.estado === 'Enviada').length;
+      document.getElementById('resumen-candidatos').textContent =
+        candidatos.length + ' postulantes en total · ' + sinRevisar + ' sin revisar';
+    }
 
     /* Renderiza las tarjetas según filtros activos */
     function filtrarCandidatos() {
       const texto  = document.getElementById('buscar-candidato').value.toLowerCase();
       const oferta = document.getElementById('filtro-oferta').value;
+      actualizarConteos();
 
       const filtrados = candidatos.filter(c => {
         const pasaNombre = c.nombre.toLowerCase().includes(texto);
-        const pasaOferta = !oferta || c.oferta === oferta;
+        const pasaOferta = !oferta || c.ofertaId === Number(oferta);
         const pasaEstado = estadoActivo === 'todos' || c.estado === estadoActivo;
         return pasaNombre && pasaOferta && pasaEstado;
       });
@@ -134,7 +151,7 @@
         <div class="candidato-card">
           <div class="candidato-avatar">${c.iniciales}</div>
           <div class="candidato-info">
-            <div class="candidato-nombre">${c.nombre}</div>
+            <div class="candidato-nombre"><a href="candidato_detalle.html?id=${c.id}">${c.nombre}</a></div>
             <div class="candidato-meta">
               <span>🎓 ${c.carrera}</span>
               <span>💼 ${c.oferta}</span>
@@ -145,37 +162,25 @@
             <span class="candidato-tiempo">${c.tiempo}</span>
             <span class="badge ${claseBadge(c.estado)}">${c.estado}</span>
             <!-- Select para cambiar el estado del candidato -->
-            <select class="select-estado" onchange="cambiarEstado(this, '${c.nombre}')">
+            <select class="select-estado" onchange="cambiarEstado(this, ${c.id})">
               <option value="">Cambiar estado</option>
               <option>Enviada</option>
               <option>En revisión</option>
               <option>Aceptada</option>
               <option>Rechazada</option>
             </select>
+            <a class="btn-sm-outline" href="candidato_detalle.html?id=${c.id}">Ver perfil</a>
           </div>
         </div>`).join('');
     }
 
-    /* Devuelve la clase CSS del badge según el estado */
-    function claseBadge(estado) {
-      const mapa = {
-        'Enviada':     'badge-enviada',
-        'En revisión': 'badge-revision',
-        'Aceptada':    'badge-aceptada',
-        'Rechazada':   'badge-rechazada',
-      };
-      return mapa[estado] || 'badge-enviada';
-    }
-
-    /* Cambia el estado del candidato en el array y re-renderiza */
-    function cambiarEstado(select, nombre) {
+    /* Cambia el estado del candidato, lo guarda y re-renderiza */
+    function cambiarEstado(select, id) {
       const nuevoEstado = select.value;
       if (!nuevoEstado) return;
-      const candidato = candidatos.find(c => c.nombre === nombre);
-      if (candidato) {
-        candidato.estado = nuevoEstado;
-        filtrarCandidatos();
-      }
+      guardarCambiosCandidato(id, { estado: nuevoEstado });
+      candidatos = listarCandidatos();
+      filtrarCandidatos();
     }
 
     /* Activa el tab de estado y re-filtra */
@@ -187,7 +192,10 @@
     }
 
     /* Carga inicial */
-    document.addEventListener('DOMContentLoaded', filtrarCandidatos);
+    document.addEventListener('DOMContentLoaded', () => {
+      cargarFiltroOfertas();
+      filtrarCandidatos();
+    });
   </script>
 </body>
 </html>

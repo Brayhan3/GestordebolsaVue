@@ -1783,3 +1783,238 @@ img { max-width: 100%; display: block; }
   .candidato-card    { flex-wrap: wrap; }
   .candidato-derecha { align-items: flex-start; }
 }
+/* =============================================
+   BADGES (base) — usados en dashboard, candidatos
+   y páginas nuevas de empresa
+   ============================================= */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-rechazada { background: #fdedec; color: #c0392b; }
+
+/* Encabezado de página con acciones a la derecha */
+.encabezado-acciones {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+.encabezado-acciones .acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.texto-suave-sm { font-size: 0.82rem; color: var(--texto-suave); margin-top: 0.25rem; }
+
+/* =============================================
+   MODAL: CAMBIAR ESTADO DE OFERTA
+   ============================================= */
+.modal-estado { max-width: 460px; }
+.estado-opciones { display: flex; flex-direction: column; gap: 0.5rem; }
+.estado-opcion {
+  display: flex; gap: 0.75rem; align-items: flex-start;
+  border: 1.5px solid var(--borde); border-radius: var(--radio);
+  padding: 0.75rem 0.9rem; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.estado-opcion:hover { border-color: var(--rojo); }
+.estado-opcion.seleccionada { border-color: var(--rojo); background: #fbf3f3; }
+.estado-opcion input { margin-top: 0.2rem; accent-color: var(--rojo); }
+.estado-opcion-icono { font-size: 1.1rem; line-height: 1.2; }
+.estado-opcion-texto strong { display: block; font-size: 0.9rem; }
+.estado-opcion-texto span   { font-size: 0.8rem; color: var(--texto-suave); }
+
+/* =============================================
+   DETALLE DE CANDIDATO
+   ============================================= */
+.candidato-det-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 1.25rem;
+  padding: 1.5rem 2rem;
+  max-width: 1000px;
+  margin: 0 auto;
+  width: 100%;
+  align-items: start;
+}
+.candidato-det-card {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1.5rem;
+  text-align: center;
+  position: sticky;
+  top: 1rem;
+}
+.candidato-det-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--rojo); color: var(--blanco);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; font-weight: 700; margin: 0 auto 0.75rem;
+}
+.candidato-det-nombre  { font-size: 1.1rem; font-weight: 700; }
+.candidato-det-carrera { font-size: 0.82rem; color: var(--texto-suave); margin: 0.2rem 0 0.75rem; }
+.contacto-lista {
+  text-align: left; font-size: 0.83rem;
+  border-top: 1px solid var(--borde);
+  margin-top: 1rem; padding-top: 1rem;
+  display: flex; flex-direction: column; gap: 0.5rem;
+  word-break: break-word;
+}
+.contacto-lista span { color: var(--texto-suave); }
+.candidato-det-acciones {
+  border-top: 1px solid var(--borde);
+  margin-top: 1rem; padding-top: 1rem;
+  display: flex; flex-direction: column; gap: 0.6rem; text-align: left;
+}
+.candidato-det-acciones label { font-size: 0.8rem; font-weight: 600; }
+.candidato-det-acciones select {
+  padding: 0.55rem 0.75rem; border: 1.5px solid var(--borde);
+  border-radius: var(--radio); font-family: var(--fuente); font-size: 0.88rem;
+  background: var(--blanco);
+}
+.candidato-det-acciones select:focus { outline: none; border-color: var(--rojo); }
+.candidato-det-acciones .btn { padding: 0.6rem 1rem; font-size: 0.88rem; }
+
+.bloque-empresa {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.bloque-empresa h2 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; }
+.bloque-empresa p  { font-size: 0.88rem; line-height: 1.55; }
+.bloque-empresa textarea {
+  width: 100%; min-height: 90px; resize: vertical;
+  padding: 0.65rem 0.85rem; border: 1.5px solid var(--borde);
+  border-radius: var(--radio); font-family: var(--fuente); font-size: 0.88rem;
+}
+.bloque-empresa textarea:focus { outline: none; border-color: var(--rojo); }
+
+.postulacion-resumen {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; flex-wrap: wrap;
+}
+.postulacion-resumen-titulo { font-weight: 600; font-size: 0.92rem; }
+.postulacion-resumen-meta   { font-size: 0.8rem; color: var(--texto-suave); margin-top: 0.15rem; }
+
+.exp-item { display: flex; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--borde); }
+.exp-item:last-child { border-bottom: none; }
+.exp-icono {
+  width: 34px; height: 34px; border-radius: var(--radio);
+  background: #fbf3f3; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 0.95rem;
+}
+.exp-item strong { display: block; font-size: 0.88rem; }
+.exp-item span   { font-size: 0.8rem; color: var(--texto-suave); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.nav-candidatos {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.82rem; color: var(--texto-suave); margin-top: 0.25rem;
+}
+.nota-guardada { font-size: 0.75rem; color: #1e8449; margin-left: 0.5rem; opacity: 0; transition: opacity 0.2s; }
+.nota-guardada.visible { opacity: 1; }
+
+@media (max-width: 800px) {
+  .candidato-det-layout { grid-template-columns: 1fr; padding: 1rem; }
+  .candidato-det-card   { position: static; }
+}
+
+/* =============================================
+   EDITAR OFERTA
+   ============================================= */
+.estado-actual-fila {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; flex-wrap: wrap;
+}
+.estado-actual-fila .texto { font-size: 0.85rem; color: var(--texto-suave); }
+.cambios-pendientes {
+  font-size: 0.8rem; color: #b78103; align-self: center; display: none;
+}
+.cambios-pendientes.visible { display: inline; }
+
+/* =============================================
+   ESTADÍSTICAS DE OFERTA
+   ============================================= */
+.resumen-grid.cuatro { grid-template-columns: repeat(4, 1fr); }
+
+/* Gráfico de barras: vistas por día */
+.grafico-barras {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  align-items: end;
+  gap: 4px;
+  height: 180px;
+  border-bottom: 1px solid var(--borde);
+  padding-top: 1.25rem;
+}
+.barra-col {
+  position: relative;
+  height: 100%;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+}
+.barra {
+  width: 100%; max-width: 28px;
+  background: #d9b8b8;
+  border-radius: 4px 4px 0 0;
+  min-height: 2px;
+  transition: background 0.15s;
+}
+.barra-col:hover .barra { background: var(--rojo); }
+.barra-col.con-postulacion .barra { background: var(--rojo); }
+.barra-tip {
+  position: absolute; bottom: calc(100% + 4px);
+  background: var(--texto); color: var(--blanco);
+  font-size: 0.72rem; padding: 0.25rem 0.5rem; border-radius: 4px;
+  white-space: nowrap; pointer-events: none; opacity: 0;
+  transition: opacity 0.1s; z-index: 2;
+}
+.barra-col:hover .barra-tip { opacity: 1; }
+.grafico-ejes {
+  display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px;
+  font-size: 0.68rem; color: var(--texto-suave); text-align: center; margin-top: 0.35rem;
+}
+.grafico-leyenda {
+  display: flex; gap: 1rem; font-size: 0.75rem; color: var(--texto-suave); margin-top: 0.75rem;
+}
+.grafico-leyenda i {
+  display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+  margin-right: 0.35rem; vertical-align: -1px;
+}
+
+/* Barras horizontales: embudo y carreras */
+.hbarra-fila {
+  display: grid; grid-template-columns: 130px 1fr 40px;
+  align-items: center; gap: 0.75rem; padding: 0.4rem 0;
+  font-size: 0.83rem;
+}
+.hbarra-pista { background: #f3eeee; border-radius: 4px; height: 12px; overflow: hidden; }
+.hbarra-relleno { background: var(--rojo); height: 100%; border-radius: 4px; }
+.hbarra-valor { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.estad-dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.estad-dos-col .dash-seccion { margin-bottom: 0; }
+
+@media (max-width: 800px) {
+  .resumen-grid.cuatro { grid-template-columns: repeat(2, 1fr); }
+  .estad-dos-col { grid-template-columns: 1fr; gap: 1.25rem; }
+  .grafico-ejes span:nth-child(odd) { visibility: hidden; }
+  .grafico-ejes span { white-space: nowrap; }
+  .barra-tip { display: none; }
+  .hbarra-fila { grid-template-columns: 100px 1fr 32px; }
+}
+
+/* Ajustes de dashboard y candidatos en pantallas pequeñas */
+@media (max-width: 700px) {
+  .oferta-dash-fila { flex-direction: column; align-items: flex-start; }
+  .oferta-dash-meta, .oferta-dash-acciones { flex-wrap: wrap; }
+  .site-header { padding: 0 1rem; }
+}
+.candidato-nombre a { color: var(--texto); }
+.candidato-nombre a:hover { color: var(--rojo); }

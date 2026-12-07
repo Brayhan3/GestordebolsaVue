@@ -48,24 +48,8 @@
         <a href="crear_oferta.html" class="btn-publicar">+ Publicar oferta</a>
       </div>
 
-      <!-- ── TARJETAS DE RESUMEN ── -->
-      <div class="resumen-grid">
-        <div class="resumen-card">
-          <div class="resumen-card-label">Ofertas activas</div>
-          <div class="resumen-card-valor">3</div>
-          <div class="resumen-card-sub">De 5 publicadas en total</div>
-        </div>
-        <div class="resumen-card">
-          <div class="resumen-card-label">Total postulantes</div>
-          <div class="resumen-card-valor">18</div>
-          <div class="resumen-card-sub">En todas las ofertas</div>
-        </div>
-        <div class="resumen-card">
-          <div class="resumen-card-label">Solicitudes nuevas</div>
-          <div class="resumen-card-valor" style="color:var(--rojo);">4</div>
-          <div class="resumen-card-sub">Sin revisar esta semana</div>
-        </div>
-      </div>
+      <!-- ── TARJETAS DE RESUMEN (se calculan con JS) ── -->
+      <div class="resumen-grid" id="resumen"></div>
 
       <!-- ── OFERTAS PUBLICADAS ── -->
       <div class="dash-seccion">
@@ -73,79 +57,7 @@
           <h2>Ofertas publicadas</h2>
           <a href="crear_oferta.html" class="btn-sm-outline">+ Nueva oferta</a>
         </div>
-
-        <!-- Oferta 1 -->
-        <div class="oferta-dash-fila">
-          <div class="oferta-dash-info">
-            <div class="oferta-dash-titulo">Coordinador/a de proyectos</div>
-            <div class="oferta-dash-meta">
-              <span>📍 Manta</span>
-              <span>🏢 Híbrida</span>
-              <span>👥 7 postulantes</span>
-              <span>Publicada hace 2 días</span>
-            </div>
-          </div>
-          <div class="oferta-dash-acciones">
-            <span class="badge badge-activa">Activa</span>
-            <a href="candidatos.html" class="btn-sm-outline">Ver candidatos</a>
-            <a href="crear_oferta.html" class="btn-sm-outline">Editar</a>
-          </div>
-        </div>
-
-        <!-- Oferta 2 -->
-        <div class="oferta-dash-fila">
-          <div class="oferta-dash-info">
-            <div class="oferta-dash-titulo">Analista de planificación</div>
-            <div class="oferta-dash-meta">
-              <span>📍 Portoviejo</span>
-              <span>🏢 Presencial</span>
-              <span>👥 5 postulantes</span>
-              <span>Publicada hace 3 días</span>
-            </div>
-          </div>
-          <div class="oferta-dash-acciones">
-            <span class="badge badge-activa">Activa</span>
-            <a href="candidatos.html" class="btn-sm-outline">Ver candidatos</a>
-            <a href="crear_oferta.html" class="btn-sm-outline">Editar</a>
-          </div>
-        </div>
-
-        <!-- Oferta 3 -->
-        <div class="oferta-dash-fila">
-          <div class="oferta-dash-info">
-            <div class="oferta-dash-titulo">Asistente administrativo</div>
-            <div class="oferta-dash-meta">
-              <span>📍 Manta</span>
-              <span>🏢 Presencial</span>
-              <span>👥 4 postulantes</span>
-              <span>Publicada hace 5 días</span>
-            </div>
-          </div>
-          <div class="oferta-dash-acciones">
-            <span class="badge badge-activa">Activa</span>
-            <a href="candidatos.html" class="btn-sm-outline">Ver candidatos</a>
-            <a href="crear_oferta.html" class="btn-sm-outline">Editar</a>
-          </div>
-        </div>
-
-        <!-- Oferta 4 -->
-        <div class="oferta-dash-fila">
-          <div class="oferta-dash-info">
-            <div class="oferta-dash-titulo">Desarrollador/a junior</div>
-            <div class="oferta-dash-meta">
-              <span>📍 Ecuador</span>
-              <span>🏢 Remota</span>
-              <span>👥 2 postulantes</span>
-              <span>Publicada hace 10 días</span>
-            </div>
-          </div>
-          <div class="oferta-dash-acciones">
-            <span class="badge badge-cerrada">Cerrada</span>
-            <a href="candidatos.html" class="btn-sm-outline">Ver candidatos</a>
-            <a href="crear_oferta.html" class="btn-sm-outline">Editar</a>
-          </div>
-        </div>
-
+        <div id="lista-ofertas"></div>
       </div>
 
       <!-- ── POSTULANTES RECIENTES ── -->
@@ -154,47 +66,7 @@
           <h2>Postulantes recientes</h2>
           <a href="candidatos.html" class="btn-sm-outline">Ver todos</a>
         </div>
-
-        <div class="postulante-fila">
-          <div class="postulante-avatar">BT</div>
-          <div class="postulante-info">
-            <div class="postulante-nombre">Brayhan Torres</div>
-            <div class="postulante-oferta">Coordinador/a de proyectos</div>
-          </div>
-          <span class="badge badge-revision">En revisión</span>
-          <span class="postulante-tiempo">Hace 1 h</span>
-        </div>
-
-        <div class="postulante-fila">
-          <div class="postulante-avatar">MA</div>
-          <div class="postulante-info">
-            <div class="postulante-nombre">María Alvarado</div>
-            <div class="postulante-oferta">Analista de planificación</div>
-          </div>
-          <span class="badge badge-enviada">Enviada</span>
-          <span class="postulante-tiempo">Hace 3 h</span>
-        </div>
-
-        <div class="postulante-fila">
-          <div class="postulante-avatar">JR</div>
-          <div class="postulante-info">
-            <div class="postulante-nombre">José Reyes</div>
-            <div class="postulante-oferta">Asistente administrativo</div>
-          </div>
-          <span class="badge badge-aceptada">Aceptada</span>
-          <span class="postulante-tiempo">Ayer</span>
-        </div>
-
-        <div class="postulante-fila">
-          <div class="postulante-avatar">LC</div>
-          <div class="postulante-info">
-            <div class="postulante-nombre">Laura Cedeño</div>
-            <div class="postulante-oferta">Coordinador/a de proyectos</div>
-          </div>
-          <span class="badge badge-enviada">Enviada</span>
-          <span class="postulante-tiempo">Ayer</span>
-        </div>
-
+        <div id="lista-recientes"></div>
       </div>
     </div>
   </div>
@@ -208,16 +80,72 @@
     </div>
   </footer>
 
+  <script src="../js/datos.js"></script>
   <script src="../js/validaciones.js"></script>
+  <script src="../js/empresa.js"></script>
   <script>
-    function toggleDropdown() {
-      document.getElementById('dropdown-perfil').classList.toggle('abierto');
+    /* Pinta resumen, ofertas y postulantes recientes desde empresa.js */
+    function render() {
+      const ofertas    = listarOfertasEmpresa();
+      const candidatos = listarCandidatos();
+      const activas    = ofertas.filter(o => o.estado === 'Activa').length;
+      const nuevas     = candidatos.filter(c => c.estado === 'Enviada').length;
+
+      document.getElementById('resumen').innerHTML = `
+        <div class="resumen-card">
+          <div class="resumen-card-label">Ofertas activas</div>
+          <div class="resumen-card-valor">${activas}</div>
+          <div class="resumen-card-sub">De ${ofertas.length} publicadas en total</div>
+        </div>
+        <div class="resumen-card">
+          <div class="resumen-card-label">Total postulantes</div>
+          <div class="resumen-card-valor">${candidatos.length}</div>
+          <div class="resumen-card-sub">En todas las ofertas</div>
+        </div>
+        <div class="resumen-card">
+          <div class="resumen-card-label">Solicitudes nuevas</div>
+          <div class="resumen-card-valor" style="color:var(--rojo);">${nuevas}</div>
+          <div class="resumen-card-sub">Sin revisar</div>
+        </div>`;
+
+      document.getElementById('lista-ofertas').innerHTML = ofertas.map(o => {
+        const n = candidatosDeOferta(o.id).length;
+        return `
+        <div class="oferta-dash-fila">
+          <div class="oferta-dash-info">
+            <div class="oferta-dash-titulo">${o.titulo}</div>
+            <div class="oferta-dash-meta">
+              <span>📍 ${o.ubicacion}</span>
+              <span>🏢 ${o.modalidad}</span>
+              <span>👥 ${n} postulante${n === 1 ? '' : 's'}</span>
+              <span>Publicada ${textoDias(o.dias)}</span>
+            </div>
+          </div>
+          <div class="oferta-dash-acciones">
+            <button class="badge ${claseBadge(o.estado)}" style="border:none; cursor:pointer; font-family:var(--fuente);"
+                    title="Cambiar estado" onclick="abrirModalEstado(${o.id}, render)">${o.estado} ▾</button>
+            <a href="candidatos.html?oferta=${o.id}" class="btn-sm-outline">Candidatos</a>
+            <a href="estadisticas_oferta.html?id=${o.id}" class="btn-sm-outline">Estadísticas</a>
+            <a href="editar_oferta.html?id=${o.id}" class="btn-sm-outline">Editar</a>
+          </div>
+        </div>`;
+      }).join('');
+
+      /* Los 4 más recientes según diasAtras */
+      const recientes = [...candidatos].sort((a, b) => (a.diasAtras ?? 99) - (b.diasAtras ?? 99)).slice(0, 4);
+      document.getElementById('lista-recientes').innerHTML = recientes.map(c => `
+        <div class="postulante-fila">
+          <div class="postulante-avatar">${c.iniciales}</div>
+          <div class="postulante-info">
+            <div class="postulante-nombre"><a href="candidato_detalle.html?id=${c.id}" style="color:inherit;">${c.nombre}</a></div>
+            <div class="postulante-oferta">${c.oferta}</div>
+          </div>
+          <span class="badge ${claseBadge(c.estado)}">${c.estado}</span>
+          <span class="postulante-tiempo">${c.tiempo}</span>
+        </div>`).join('');
     }
-    document.addEventListener('click', function(e) {
-      const menu = document.querySelector('.perfil-menu');
-      if (menu && !menu.contains(e.target))
-        document.getElementById('dropdown-perfil').classList.remove('abierto');
-    });
+
+    document.addEventListener('DOMContentLoaded', render);
   </script>
 </body>
 </html>
