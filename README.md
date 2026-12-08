@@ -64,7 +64,7 @@ Al migrar una vista, marcar la casilla y, cuando estén todas, borrar `public/le
 
 | Vista Vue | Ruta | HTML anterior (`public/legacy/html/`) | Lógica anterior (`public/legacy/js/`) |
 |---|---|---|---|
-| [ ] `LandingView.vue` | `/` | `landing.html` | — |
+| [x] `LandingView.vue` | `/` | `landing.html` | — |
 | [ ] `TipoUsuarioView.vue` | `/tipo-usuario` | `tipo_usuario.html` | — |
 | [ ] `LoginView.vue` | `/login` | `login.html` | validaciones.js → validarLogin() |
 | [ ] `RegistroView.vue` | `/registro` | `registro.html` | validaciones.js → validarRegistro() |
