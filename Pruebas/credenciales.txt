@@ -1,0 +1,16 @@
+CUENTAS DE PRUEBA — Bolsa de Empleos ULEAM
+(solo desarrollo; son datos ficticios)
+
+POSTULANTE (rol: candidato)
+  Correo:     candidato@uleam.edu.ec
+  Contraseña: Candidato123
+  Entra a:    /ofertas
+
+ADMIN EMPRESA (rol: empresa)
+  Correo:     empresa@horizonte.com
+  Contraseña: Empresa123
+  Entra a:    /empresa
+
+Nota: hoy el login valida contra src/stores/auth.js (CUENTAS_PRUEBA).
+Al conectar Supabase hay que crear estos mismos usuarios en Authentication
+y asignarles el rol en la tabla perfiles.

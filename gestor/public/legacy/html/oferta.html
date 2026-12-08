@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle de Oferta — ULEAM</title>
+  <link rel="stylesheet" href="../css/style_global.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo">
+      <img src="../img/LOGO-ULEAM-HORIZONTAL.png" alt="ULEAM" style="width:150px;">
+    </div>
+    <nav class="nav-principal">
+      <a href="index.html" class="activo">Buscar ofertas</a>
+      <a href="solicitudes.html">Mis postulaciones</a>
+      <div class="perfil-menu">
+        <button class="btn-perfil" onclick="toggleDropdown()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+          Mi perfil
+        </button>
+        <div class="dropdown" id="dropdown-perfil">
+          <a href="perfil.html">Datos Personales</a>
+          <a href="#">Configuración de Cuenta</a>
+          <a href="login.html">Cerrar sesión</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- CONTENIDO -->
+  <div class="oferta-det-layout">
+
+    <!-- ══ COLUMNA PRINCIPAL ══ -->
+    <div>
+      <p class="breadcrumb">
+        <a href="index.html">Ofertas</a> › <span id="bread-titulo">Cargando...</span>
+      </p>
+
+      <!-- Encabezado -->
+      <div class="oferta-det-header">
+        <div class="oferta-det-top">
+          <div class="oferta-det-avatar" id="det-iniciales"></div>
+          <div style="flex:1;">
+            <div class="oferta-det-titulo" id="det-titulo"></div>
+            <div class="oferta-det-empresa" id="det-empresa"></div>
+          </div>
+          <button class="btn-guardar" title="Guardar oferta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:20px;height:20px;">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="oferta-det-meta">
+          <span id="det-ubicacion"></span>
+          <span id="det-modalidad"></span>
+          <span id="det-jornada"></span>
+        </div>
+        <div class="oferta-det-salario">
+          <span id="det-salario"></span>
+          <small>Sueldo aproximado</small>
+        </div>
+      </div>
+
+      <!-- Lo que se espera del trabajo -->
+      <div class="oferta-bloque">
+        <h2>Lo que se espera del trabajo</h2>
+        <ul>
+          <li>Coordinar proyectos, seguimiento de avance y cierre de entregables.</li>
+          <li>Analizar tiempos, recursos y dependencias para ajustar planes de trabajo.</li>
+          <li>Comunicar avances, riesgos y soluciones a equipos y stakeholders.</li>
+        </ul>
+      </div>
+
+      <!-- Qué hay que aprender -->
+      <div class="oferta-bloque">
+        <h2>Qué hay que aprender</h2>
+        <p class="oferta-bloque-desc">Herramientas, conceptos y habilidades relevantes para el puesto. Contenido ilustrativo.</p>
+        <ul>
+          <li>Metodologías ágiles, cronogramas y seguimiento de hitos.</li>
+          <li>Herramientas de gestión de proyectos como Asana, Trello o similares.</li>
+          <li>Comunicación asertiva, resolución de conflictos y trabajo en equipo.</li>
+        </ul>
+      </div>
+
+      <!-- Capacitación -->
+      <div class="oferta-bloque">
+        <h2>Capacitación por parte de la empresa</h2>
+        <div class="aviso-info">
+          ℹ No especificada. La oferta no incluye información sobre planes de capacitación interna.
+        </div>
+      </div>
+
+      <!-- Trabajos anteriores -->
+      <div class="oferta-bloque">
+        <h2>Trabajos anteriores relevantes</h2>
+        <ul>
+          <li>Ejemplo: coordinación de proyectos de consultoría en entornos híbridos.</li>
+          <li>Ejemplo: seguimiento de entregables, reportes semanales y ajustes de plan.</li>
+        </ul>
+        <!-- Botón que abre modal de vista de ejemplo -->
+        <button class="vista-previa-link" onclick="abrirModal('modal-vista')">
+          📷 Ver vista de ejemplo de trabajos anteriores →
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ SIDEBAR ══ -->
+    <aside class="oferta-det-sidebar">
+
+      <!-- Botones de acción -->
+      <div class="sidebar-accion">
+        <button class="btn btn-primary" onclick="abrirModal('modal-postular')">
+          Postular ahora
+        </button>
+        <button class="btn btn-secondary" onclick="abrirModal('modal-guardar')">
+          🔖 Guardar oferta
+        </button>
+        <div class="sidebar-etiquetas" id="det-etiquetas"></div>
+      </div>
+
+      <!-- Resumen -->
+      <div class="oferta-bloque">
+        <h2>Resumen</h2>
+        <div class="resumen-tabla">
+          <div class="resumen-fila"><span>Área</span><span id="det-area">—</span></div>
+          <div class="resumen-fila"><span>Modalidad</span><span id="res-modalidad">—</span></div>
+          <div class="resumen-fila"><span>Jornada</span><span id="res-jornada">—</span></div>
+          <div class="resumen-fila"><span>Experiencia</span><span id="det-experiencia">—</span></div>
+          <div class="resumen-fila"><span>Publicado</span><span id="det-dias">—</span></div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <span>© 2026 ULEAM · Universidad Laica Eloy Alfaro de Manabí</span>
+    <div class="footer-links">
+      <a href="#">Privacidad</a>
+      <a href="#">Términos de uso</a>
+    </div>
+  </footer>
+
+  <!-- MODAL: Confirmar postulación -->
+  <div class="modal-overlay" id="modal-postular" onclick="cerrarSiEsFondo(event,'modal-postular')">
+    <div class="modal">
+      <button class="modal-cerrar" onclick="cerrarModal('modal-postular')">✕</button>
+      <div class="modal-titulo">¿Confirmar postulación?</div>
+      <div class="modal-msg">Estás a punto de postularte a <strong id="modal-nombre-oferta"></strong>. Tu CV y datos de perfil serán enviados a la empresa.</div>
+      <div class="modal-acciones">
+        <button class="btn btn-secondary" onclick="cerrarModal('modal-postular')">Cancelar</button>
+        <button class="btn btn-primary"   onclick="confirmarPostulacion()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Éxito postulación -->
+  <div class="modal-overlay" id="modal-exito" onclick="cerrarSiEsFondo(event,'modal-exito')">
+    <div class="modal" style="text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem;">✅</div>
+      <div class="modal-titulo">¡Postulación enviada!</div>
+      <div class="modal-msg">Tu solicitud fue enviada correctamente. Puedes seguir su estado en <strong>Mis postulaciones</strong>.</div>
+      <div class="modal-acciones" style="justify-content:center;">
+        <a href="solicitudes.html" class="btn btn-primary">Ver mis postulaciones</a>
+        <button class="btn btn-secondary" onclick="cerrarModal('modal-exito')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Guardar oferta -->
+  <div class="modal-overlay" id="modal-guardar" onclick="cerrarSiEsFondo(event,'modal-guardar')">
+    <div class="modal" style="text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem;">🔖</div>
+      <div class="modal-titulo">Oferta guardada</div>
+      <div class="modal-msg">Puedes encontrarla en <strong>Mis postulaciones → Guardadas</strong>.</div>
+      <div class="modal-acciones" style="justify-content:center;">
+        <button class="btn btn-primary" onclick="cerrarModal('modal-guardar')">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Vista de ejemplo de trabajos anteriores -->
+  <div class="modal-overlay" id="modal-vista" onclick="cerrarSiEsFondo(event,'modal-vista')">
+    <div class="modal" style="text-align:center;">
+      <button class="modal-cerrar" onclick="cerrarModal('modal-vista')">✕</button>
+      <div class="modal-vista-icono">📷</div>
+      <div class="modal-titulo">Trabajos anteriores</div>
+      <div class="modal-msg">
+        Aquí se mostrará una muestra visual de proyectos y trabajos anteriores relacionados con esta oferta.
+      </div>
+      <button class="btn-vista-ejemplo">Vista de ejemplo</button>
+      <p class="modal-vista-nota">Contenido ilustrativo · No son trabajos reales</p>
+    </div>
+  </div>
+
+  <script src="../js/datos.js"></script>
+  <script src="../js/validaciones.js"></script>
+  <script src="../js/oferta.js"></script>
+</body>
+</html>

@@ -6,7 +6,6 @@ const props = defineProps({ estado: { type: String, required: true } })
 
 const CLASES = {
   Activa: 'badge-activa',
-  Pausada: 'badge-borrador',
   Cerrada: 'badge-cerrada',
   Enviada: 'badge-enviada',
   'En revisión': 'badge-revision',
