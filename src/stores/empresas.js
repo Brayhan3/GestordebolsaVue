@@ -1,39 +1,66 @@
 /* =============================================
-   stores/empresas.js — compañías registradas + su responsable
-   Temporal: se guarda en localStorage (sin correo real, confirmación solo visual).
-   Las credenciales de acceso las crea auth.crearCuenta() → el login existente ya funciona.
-   TODO Supabase:
-     · tabla `empresas`      → this.registros[].empresa
-     · tabla `responsables`  → this.registros[].responsable  (o columnas en `perfiles`)
-     · supabase.auth.signUp  → dentro de auth.crearCuenta()
+   stores/empresas.js — compañía de la empresa con sesión (tabla `empresas` de Supabase)
+   - registrar()  → crea la cuenta (auth.registrarEmpresa); un trigger de la base crea
+                    `perfiles` y `empresas`. No deja sesión abierta.
+   - cargar()     → lee los datos de la compañía del usuario con sesión.
+   - actualizar() → edita los campos permitidos (el nombre comercial y el correo no se editan).
+   `ultimo` guarda en sessionStorage lo recién registrado para la pantalla de confirmación
+   (sobrevive a F5; nunca incluye la contraseña).
    ============================================= */
 import { defineStore } from 'pinia'
+import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/auth'
-import { nuevoId } from '@/lib/archivosDB'
 
-const CLAVE = 'uleam_empresas'
-const CLAVE_ULTIMO = 'uleam_empresa_ultimo' // sessionStorage: sobrevive a F5 en la pantalla de confirmación
+const CLAVE_ULTIMO = 'uleam_empresa_ultimo'
 
-function leer() {
-  try { return JSON.parse(localStorage.getItem(CLAVE)) || [] } catch { return [] }
+function leerUltimo() {
+  try { return JSON.parse(sessionStorage.getItem(CLAVE_ULTIMO)) } catch { return null }
 }
-function guardar(lista) {
-  localStorage.setItem(CLAVE, JSON.stringify(lista))
+
+function exigirSupabase() {
+  if (!supabase) throw new Error('Supabase no está configurado. Revisa las claves del archivo .env.')
 }
-function leerUltimoId() {
-  try { return sessionStorage.getItem(CLAVE_ULTIMO) } catch { return null }
+
+/* Fila de `empresas` → { id, empresa, responsable, creado } (la forma que usan las vistas) */
+function aRegistro(fila, correo = '') {
+  return {
+    id: fila.id,
+    empresa: {
+      nombreComercial: fila.nombre_comercial, razonSocial: fila.razon_social, ruc: fila.ruc,
+      sector: fila.sector, ciudad: fila.ciudad, sitioWeb: fila.sitio_web, direccion: fila.direccion,
+    },
+    responsable: {
+      nombre: fila.responsable_nombre, cargo: fila.responsable_cargo,
+      correo, telefono: fila.responsable_telefono,
+    },
+    creado: fila.creado,
+  }
+}
+
+/* Campos editables: clave de la vista → columna de la tabla */
+const COLUMNAS_EMPRESA = {
+  razonSocial: 'razon_social', ruc: 'ruc', sector: 'sector', ciudad: 'ciudad',
+  sitioWeb: 'sitio_web', direccion: 'direccion',
+}
+const COLUMNAS_RESPONSABLE = { nombre: 'responsable_nombre', cargo: 'responsable_cargo', telefono: 'responsable_telefono' }
+
+function traducirError(error) {
+  if (error?.code === '23505') return 'Ya hay una compañía registrada con ese RUC.'
+  if (error?.code === '23514') return 'El RUC debe tener 13 dígitos.'
+  if (/failed to fetch|network/i.test(error?.message ?? '')) return 'No hay conexión con el servidor.'
+  return error?.message || 'No se pudo completar la operación.'
 }
 
 export const useEmpresasStore = defineStore('empresas', {
   state: () => ({
-    registros: leer(), // [{ id, empresa, responsable, creado }]
-    ultimoId: leerUltimoId(),
+    propia: null,          // compañía del usuario con sesión
+    ultimo: leerUltimo(),  // { empresa, responsable } recién registrada
     cargando: false,
   }),
 
   getters: {
-    ultimo: (s) => s.registros.find((r) => r.id === s.ultimoId) ?? null,
-    porId: (s) => (id) => s.registros.find((r) => r.id === id) ?? null,
+    /* Compañía del usuario con sesión (o null si aún no se cargó) */
+    deUsuario: (s) => (usuario) => (usuario && s.propia?.id === usuario.id ? s.propia : null),
   },
 
   actions: {
@@ -42,45 +69,53 @@ export const useEmpresasStore = defineStore('empresas', {
     async registrar({ empresa, responsable, clave }) {
       const auth = useAuthStore()
       this.cargando = true
-      const previos = this.registros
       try {
-        if (previos.some((r) => r.empresa.ruc === empresa.ruc)) {
-          throw new Error('Ya hay una compañía registrada con ese RUC.')
-        }
-        const correo = responsable.correo.trim().toLowerCase()
-        if (auth.correoExiste(correo)) throw new Error('Ya existe una cuenta con ese correo.')
-
-        const registro = {
-          id: nuevoId(),
+        await auth.registrarEmpresa({ empresa, responsable, clave })
+        const ultimo = {
           empresa: { ...empresa },
-          responsable: { ...responsable, correo },
-          creado: new Date().toISOString(),
+          responsable: { ...responsable, correo: responsable.correo.trim().toLowerCase() },
         }
-
-        this.registros = [...previos, registro]
-        guardar(this.registros)
-
-        try {
-          await auth.crearCuenta({
-            id: registro.id, correo, nombre: empresa.nombreComercial, rol: 'empresa', clave,
-            perfil: { ruc: empresa.ruc, responsable: responsable.nombre },
-          })
-        } catch (e) { // no dejar la compañía sin cuenta
-          this.registros = previos
-          guardar(previos)
-          throw e
-        }
-
-        this.ultimoId = registro.id
-        try { sessionStorage.setItem(CLAVE_ULTIMO, registro.id) } catch { /* ignorar */ }
-        return registro
+        this.propia = null
+        this.ultimo = ultimo
+        try { sessionStorage.setItem(CLAVE_ULTIMO, JSON.stringify(ultimo)) } catch { /* ignorar */ }
+        return ultimo
       } finally {
         this.cargando = false
       }
     },
 
+    /* Lee la compañía del usuario con sesión. Devuelve el registro o null. */
+    async cargar() {
+      const auth = useAuthStore()
+      const u = auth.usuario
+      if (!u || u.rol !== 'empresa') return null
+      exigirSupabase()
+      const { data, error } = await supabase.from('empresas').select('*').eq('id', u.id).maybeSingle()
+      if (error) throw new Error(traducirError(error))
+      this.propia = data ? aRegistro(data, u.correo) : null
+      return this.propia
+    },
+
+    /* cambios: { empresa?: {...}, responsable?: {...} } (solo los campos a cambiar).
+       El nombre comercial y el correo no se editan: el primero identifica las ofertas
+       y el segundo es el usuario de acceso. */
+    async actualizar(usuario, { empresa = {}, responsable = {} }) {
+      if (!usuario || usuario.rol !== 'empresa') throw new Error('Inicia sesión como empresa para editar el perfil.')
+      exigirSupabase()
+
+      const cambios = {}
+      for (const [clave, columna] of Object.entries(COLUMNAS_EMPRESA)) if (clave in empresa) cambios[columna] = empresa[clave]
+      for (const [clave, columna] of Object.entries(COLUMNAS_RESPONSABLE)) if (clave in responsable) cambios[columna] = responsable[clave]
+      if (!Object.keys(cambios).length) return this.propia
+
+      const { data, error } = await supabase.from('empresas').update(cambios).eq('id', usuario.id).select().single()
+      if (error) throw new Error(traducirError(error))
+      this.propia = aRegistro(data, usuario.correo)
+      return this.propia
+    },
+
     limpiarUltimo() {
-      this.ultimoId = null
+      this.ultimo = null
       try { sessionStorage.removeItem(CLAVE_ULTIMO) } catch { /* ignorar */ }
     },
   },

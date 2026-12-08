@@ -5,6 +5,7 @@
    Guarda en stores/empresas.js (+ credenciales en auth.crearCuenta).
    Legacy: public/legacy/html/registro_empresa.html + registro_empresa.js
    ============================================= */
+import InputClave from '@/components/InputClave.vue'
 import { reactive, ref, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useEmpresasStore } from '@/stores/empresas'
@@ -178,12 +179,12 @@ async function guardar() {
         <div class="form-row">
           <div class="form-group" :class="{ error: errores.clave }">
             <label for="clave">Contraseña *</label>
-            <input id="clave" v-model="form.clave" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
+            <InputClave id="clave" v-model="form.clave" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
             <span class="error-msg">Debe tener al menos 8 caracteres.</span>
           </div>
           <div class="form-group" :class="{ error: errores.confirmar }">
             <label for="confirmar">Confirmar contraseña *</label>
-            <input id="confirmar" v-model="form.confirmar" type="password" autocomplete="new-password" placeholder="Repite la contraseña" />
+            <InputClave id="confirmar" v-model="form.confirmar" autocomplete="new-password" placeholder="Repite la contraseña" />
             <span class="error-msg">Las contraseñas no coinciden.</span>
           </div>
         </div>
