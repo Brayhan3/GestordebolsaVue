@@ -6,8 +6,8 @@
 
    - Solo si la postulación es de una oferta de la empresa con sesión.
    - Datos de la postulación, cambio de estado y anterior/siguiente en la misma oferta.
-   - CV y archivos de formación desde lib/archivosDB.js (solo existen en el navegador
-     donde se subieron; con Supabase Storage serán enlaces al archivo).
+   - CV y archivos de formación desde lib/archivosDB.js (Supabase Storage; la empresa
+     solo puede leer los de quienes postularon a sus ofertas).
    ============================================= */
 import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -216,8 +216,7 @@ const tituloOferta = computed(() => oferta.value?.titulo ?? '—')
 
           <div v-if="cargandoArchivos" class="texto-suave-sm">Cargando archivos…</div>
           <div v-else-if="!gruposConArchivos.length" class="texto-suave-sm">
-            No hay archivos disponibles para este candidato. Los documentos estarán disponibles
-            cuando el proyecto se conecte a Supabase Storage.
+            Este candidato no ha subido archivos a su perfil.
           </div>
 
           <template v-else>

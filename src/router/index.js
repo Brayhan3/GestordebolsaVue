@@ -9,6 +9,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useEmpresasStore } from '@/stores/empresas'
 import { useOfertasStore } from '@/stores/ofertas'
+import { useSolicitudesStore } from '@/stores/solicitudes'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -57,11 +58,20 @@ router.beforeEach(async (to) => {
     return auth.rol === 'empresa' ? { name: 'empresa-dashboard' } : { name: 'ofertas' }
   }
 
-  /* Con sesión, las ofertas se leen de Supabase una vez, antes de mostrar la vista.
-     Si falla (sin red), se deja entrar y se reintenta en la próxima navegación. */
+  /* Con sesión, las ofertas y las postulaciones se leen de Supabase una vez, antes de
+     mostrar la vista. Si algo falla (sin red), se deja entrar y se reintenta en la
+     próxima navegación. */
   const ofertas = useOfertasStore()
-  if (!auth.estaAutenticado) ofertas.vaciar()
-  else if (!ofertas.cargada) await ofertas.cargar().catch(() => {})
+  const solicitudes = useSolicitudesStore()
+  if (!auth.estaAutenticado) {
+    ofertas.vaciar()
+    solicitudes.vaciar()
+  } else {
+    const pendientes = []
+    if (!ofertas.cargada) pendientes.push(ofertas.cargar())
+    if (!solicitudes.cargada) pendientes.push(solicitudes.cargar())
+    await Promise.allSettled(pendientes)
+  }
 })
 
 export default router
