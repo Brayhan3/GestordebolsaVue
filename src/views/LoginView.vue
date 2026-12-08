@@ -5,6 +5,7 @@
    Conectado a stores/auth.js → auth.login(correo, clave)
    Legacy: public/legacy/html/login.html + validarLogin()
    ============================================= */
+import InputClave from '@/components/InputClave.vue'
 import { reactive, ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -60,7 +61,7 @@ async function entrar() {
 
           <div class="form-group" :class="{ error: errores.password }">
             <label for="password">Contraseña</label>
-            <input id="password" v-model="form.password" type="password" autocomplete="current-password" placeholder="••••••••••••" />
+            <InputClave id="password" v-model="form.password" autocomplete="current-password" placeholder="••••••••••••" />
             <span class="error-msg">La contraseña no puede estar vacía.</span>
           </div>
 
