@@ -262,7 +262,7 @@ const resumen = (texto) =>
 /* Solo hay 2 bloques (esperado / aprender): 2 columnas en vez de 3 */
 .sol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sol-grid .bloque-solicitud-info span {
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 
 .sol-pie { display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; gap: 1rem; flex-wrap: wrap; }
