@@ -40,6 +40,14 @@ async function ejecutar(modo, fn) {
 
 const sinBlob = ({ blob, ...meta }) => meta
 
+/* Fecha siempre creciente: dos archivos guardados en el mismo milisegundo no empatan,
+   así el orden de subida se conserva al volver a listarlos. */
+let ultimaFecha = 0
+function fechaCreciente() {
+  ultimaFecha = Math.max(Date.now(), ultimaFecha + 1)
+  return new Date(ultimaFecha).toISOString()
+}
+
 export function nuevoId() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
@@ -54,7 +62,7 @@ export async function guardarArchivo(usuarioId, categoria, file) {
   const registro = {
     id: nuevoId(), usuarioId, categoria,
     nombre: file.name, tipo: file.type, tamano: file.size,
-    fecha: new Date().toISOString(),
+    fecha: fechaCreciente(),
     blob: file,
   }
   await ejecutar('readwrite', (t) => t.add(registro))

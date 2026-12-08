@@ -53,7 +53,7 @@ const error = ref('')
 async function postular() {
   error.value = ''
   try {
-    await solicitudes.postular(auth.usuario, oferta.value)
+    await solicitudes.postular(auth.usuario, oferta.value, auth.resumenPerfil)
     confirmar.value = false
     exito.value = true
   } catch (e) {

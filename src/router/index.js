@@ -8,6 +8,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useEmpresasStore } from '@/stores/empresas'
+import { useOfertasStore } from '@/stores/ofertas'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -45,7 +46,7 @@ const router = createRouter({
 })
 
 /* Guard global: protege rutas por sesión y por rol */
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const auth = useAuthStore()
 
   if (to.meta.requiresAuth && !auth.estaAutenticado) {
@@ -55,6 +56,12 @@ router.beforeEach((to) => {
     /* Cada rol vuelve a su página de inicio */
     return auth.rol === 'empresa' ? { name: 'empresa-dashboard' } : { name: 'ofertas' }
   }
+
+  /* Con sesión, las ofertas se leen de Supabase una vez, antes de mostrar la vista.
+     Si falla (sin red), se deja entrar y se reintenta en la próxima navegación. */
+  const ofertas = useOfertasStore()
+  if (!auth.estaAutenticado) ofertas.vaciar()
+  else if (!ofertas.cargada) await ofertas.cargar().catch(() => {})
 })
 
 export default router

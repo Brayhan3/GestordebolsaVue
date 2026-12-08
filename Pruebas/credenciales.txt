@@ -14,3 +14,5 @@ ADMIN EMPRESA (rol: empresa)
 Nota: hoy el login valida contra src/stores/auth.js (CUENTAS_PRUEBA).
 Al conectar Supabase hay que crear estos mismos usuarios en Authentication
 y asignarles el rol en la tabla perfiles.
+
+Supabase: Uleam-34.A!

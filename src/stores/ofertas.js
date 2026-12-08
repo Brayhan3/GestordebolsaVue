@@ -1,19 +1,17 @@
 /* =============================================
-   stores/ofertas.js — ofertas laborales
-   Temporal: se guarda en localStorage (como empresas.js).
-   La primera vez se siembra con OFERTAS de data/datos.js.
+   stores/ofertas.js — ofertas laborales (tabla `ofertas` de Supabase)
    Estados: solo 'Activa' | 'Cerrada'.
 
-   TODO Supabase (tabla `ofertas`):
-     cargar      → supabase.from('ofertas').select('*')
-     crear       → .insert(datos).select().single()
-     actualizar  → .update(cambios).eq('id', id).select().single()
-     `creada` pasa a ser la columna created_at.
+   - Las ofertas se cargan una vez con sesión iniciada (lo hace el guard del router)
+     y se mantienen en memoria; cada acción escribe en Supabase y actualiza esa lista.
+   - Todo usuario con sesión puede leer las ofertas; solo la empresa dueña las crea,
+     edita y cierra (políticas RLS de supabase/schema.sql).
+   - Cada oferta: { id, empresaId, empresa, iniciales, titulo, area, modalidad, jornada,
+     experiencia, ubicacion, salario, descripcion, esperado, aprender, capacitacion,
+     etiquetas[], estado, recomendada, creada }
    ============================================= */
 import { defineStore } from 'pinia'
-import { OFERTAS } from '@/data/datos'
-
-const CLAVE = 'uleam_ofertas'
+import { supabase } from '@/lib/supabase'
 
 /* Opciones de los selects: las usan FormOferta.vue y FiltrosOfertas.vue */
 export const OPCIONES_OFERTA = {
@@ -31,36 +29,26 @@ const CAMPOS_EDITABLES = [
   'salario', 'descripcion', 'esperado', 'aprender', 'capacitacion', 'etiquetas',
 ]
 
+function exigirSupabase() {
+  if (!supabase) throw new Error('Supabase no está configurado. Revisa las claves del archivo .env.')
+}
+
+function traducirError(error) {
+  if (error?.code === '42501') return 'Esta cuenta no tiene permiso para esa operación.'
+  if (error?.code === 'PGRST116') return 'La oferta no existe o no te pertenece.'
+  if (error?.code === '23514') return 'Alguno de los campos de la oferta no es válido.'
+  if (/failed to fetch|network/i.test(error?.message ?? '')) return 'No hay conexión con el servidor.'
+  return error?.message || 'No se pudo completar la operación.'
+}
+
 function iniciales(nombre = '') {
   return nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase()
 }
 
-/* Convierte OFERTAS (con `dias`) al formato guardado (con `creada`) */
-function semilla() {
-  const ahora = Date.now()
-  return OFERTAS.map(({ dias = 0, ...o }) => ({
-    estado: 'Activa',
-    empresaId: null,
-    esperado: '',
-    aprender: '',
-    capacitacion: '',
-    ...o,
-    creada: new Date(ahora - dias * DIA_MS).toISOString(),
-  }))
-}
-
-function leer() {
-  try {
-    const guardadas = JSON.parse(localStorage.getItem(CLAVE))
-    if (Array.isArray(guardadas)) return guardadas
-  } catch { /* datos corruptos → se vuelve a sembrar */ }
-  const inicial = semilla()
-  guardar(inicial)
-  return inicial
-}
-
-function guardar(lista) {
-  try { localStorage.setItem(CLAVE, JSON.stringify(lista)) } catch { /* sin almacenamiento */ }
+/* Fila de la tabla → oferta de la app */
+function aOferta(fila) {
+  const { empresa_id: empresaId, ...resto } = fila
+  return { ...resto, empresaId, iniciales: iniciales(fila.empresa), etiquetas: fila.etiquetas ?? [] }
 }
 
 /* Solo los campos del formulario, con textos recortados y etiquetas limpias */
@@ -78,8 +66,10 @@ function limpiar(datos) {
 
 export const useOfertasStore = defineStore('ofertas', {
   state: () => ({
-    ofertas: leer(),
+    ofertas: [],
+    cargada: false,   // ya se leyeron de Supabase
     cargando: false,
+    error: null,
   }),
 
   getters: {
@@ -87,12 +77,11 @@ export const useOfertasStore = defineStore('ofertas', {
     activas: (s) => s.ofertas.filter((o) => o.estado === 'Activa'),
     recomendadas: (s) => s.ofertas.filter((o) => o.recomendada && o.estado === 'Activa'),
 
-    /* Ofertas de la empresa con sesión. Las sembradas no tienen empresaId,
-       así que se reconocen por el nombre de la empresa. */
+    /* Ofertas de la empresa con sesión, de la más reciente a la más antigua */
     deEmpresa: (s) => (usuario) => {
       if (!usuario) return []
       return s.ofertas
-        .filter((o) => o.empresaId === usuario.id || (!o.empresaId && o.empresa === usuario.nombre))
+        .filter((o) => o.empresaId === usuario.id)
         .sort((a, b) => b.creada.localeCompare(a.creada))
     },
 
@@ -102,33 +91,52 @@ export const useOfertasStore = defineStore('ofertas', {
   },
 
   actions: {
-    /* Con localStorage no hace falta; queda para Supabase */
-    async cargar() {},
+    /* Lee todas las ofertas. Lanza Error si falla (el estado queda `cargada: false`). */
+    async cargar() {
+      this.cargando = true
+      this.error = null
+      try {
+        exigirSupabase()
+        const { data, error } = await supabase.from('ofertas').select('*').order('creada', { ascending: false })
+        if (error) throw new Error(traducirError(error))
+        this.ofertas = data.map(aOferta)
+        this.cargada = true
+      } catch (e) {
+        this.error = e.message
+        throw e
+      } finally {
+        this.cargando = false
+      }
+    },
+
+    /* Al cerrar sesión: se olvida todo y se vuelve a cargar en el próximo ingreso */
+    vaciar() {
+      this.ofertas = []
+      this.cargada = false
+      this.error = null
+    },
 
     /**
-     * Crea una oferta. datos: campos del formulario + empresa, empresaId.
+     * Crea una oferta. datos: campos del formulario + empresa (nombre), empresaId.
      * Devuelve la oferta creada (con id).
      */
     async crear(datos) {
       this.cargando = true
       try {
+        exigirSupabase()
         const campos = limpiar(datos)
         if (!campos.titulo) throw new Error('La oferta necesita un título.')
+        if (!datos.empresaId) throw new Error('Inicia sesión como empresa para publicar ofertas.')
 
-        const empresa = String(datos.empresa ?? '').trim()
-        const nueva = {
-          id: this.ofertas.reduce((max, o) => Math.max(max, o.id), 0) + 1,
-          ...campos,
-          empresa,
-          empresaId: datos.empresaId ?? null,
-          iniciales: iniciales(empresa),
-          estado: 'Activa',
-          recomendada: false,
-          creada: new Date().toISOString(),
-        }
+        const { data, error } = await supabase
+          .from('ofertas')
+          .insert({ ...campos, empresa: String(datos.empresa ?? '').trim(), empresa_id: datos.empresaId })
+          .select()
+          .single()
+        if (error) throw new Error(traducirError(error))
 
+        const nueva = aOferta(data)
         this.ofertas = [nueva, ...this.ofertas]
-        guardar(this.ofertas)
         return nueva
       } finally {
         this.cargando = false
@@ -137,27 +145,25 @@ export const useOfertasStore = defineStore('ofertas', {
 
     /* Actualiza campos del formulario. Devuelve la oferta actualizada. */
     async actualizar(id, cambios) {
+      exigirSupabase()
       const oferta = this.porId(id)
       if (!oferta) throw new Error('La oferta no existe.')
-      Object.assign(oferta, limpiar(cambios))
-      guardar(this.ofertas)
+      const { data, error } = await supabase.from('ofertas').update(limpiar(cambios)).eq('id', oferta.id).select().single()
+      if (error) throw new Error(traducirError(error))
+      Object.assign(oferta, aOferta(data)) // se conserva el mismo objeto: las vistas lo siguen viendo
       return oferta
     },
 
     /* Cambio directo: 'Activa' ↔ 'Cerrada' */
     async cambiarEstado(id, estado) {
       if (!ESTADOS.includes(estado)) throw new Error('Estado no válido.')
+      exigirSupabase()
       const oferta = this.porId(id)
       if (!oferta) throw new Error('La oferta no existe.')
-      oferta.estado = estado
-      guardar(this.ofertas)
+      const { data, error } = await supabase.from('ofertas').update({ estado }).eq('id', oferta.id).select().single()
+      if (error) throw new Error(traducirError(error))
+      Object.assign(oferta, aOferta(data))
       return oferta
-    },
-
-    /* Solo desarrollo: borra lo guardado y vuelve a los datos de ejemplo */
-    reiniciar() {
-      this.ofertas = semilla()
-      guardar(this.ofertas)
     },
   },
 })
